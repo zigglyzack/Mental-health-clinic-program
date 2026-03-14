@@ -3,14 +3,15 @@ import {
   useGetUsers, 
   useGetCurrentUser, 
   useCreateUser, 
-  useGetSupervisors 
+  useGetSupervisors,
+  useDeleteUser
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Input, Label, Select } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
-import { Plus, ShieldAlert, BookOpen, Search } from "lucide-react";
+import { Plus, ShieldAlert, BookOpen, Search, Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -34,8 +35,10 @@ export default function Users() {
   
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deleteUserId, setDeleteUserId] = useState<number | null>(null);
 
   const createMutation = useCreateUser();
+  const deleteMutation = useDeleteUser();
   
   const { register, handleSubmit, watch, reset, formState: { errors } } = useForm<CreateUserForm>({
     resolver: zodResolver(createUserSchema),
@@ -53,6 +56,8 @@ export default function Users() {
     u.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const userToDelete = users.find(u => u.id === deleteUserId);
+
   const onSubmit = (data: CreateUserForm) => {
     const cleanData = {
       ...data,
@@ -65,6 +70,18 @@ export default function Users() {
         queryClient.invalidateQueries({ queryKey: ["/api/users"] });
         setIsModalOpen(false);
         reset();
+      },
+      onError: (e) => toast({ title: "Error", description: e.response?.data?.error, type: "error" })
+    });
+  };
+
+  const onConfirmDelete = () => {
+    if (!deleteUserId) return;
+    deleteMutation.mutate({ id: deleteUserId }, {
+      onSuccess: () => {
+        toast({ title: "User removed", type: "success" });
+        queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+        setDeleteUserId(null);
       },
       onError: (e) => toast({ title: "Error", description: e.response?.data?.error, type: "error" })
     });
@@ -105,6 +122,7 @@ export default function Users() {
                   <th className="px-6 py-4">Role</th>
                   <th className="px-6 py-4">Email</th>
                   <th className="px-6 py-4">Supervisor (if Student)</th>
+                  <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/50">
@@ -120,6 +138,17 @@ export default function Users() {
                     <td className="px-6 py-4 text-muted-foreground">
                       {user.role === 'student' ? (user.supervisorName || "Unassigned") : "—"}
                     </td>
+                    <td className="px-6 py-4 text-right">
+                      {user.id !== currentUser?.id && (
+                        <button
+                          onClick={() => setDeleteUserId(user.id)}
+                          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                          title={`Remove ${user.name}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -128,6 +157,7 @@ export default function Users() {
         </div>
       )}
 
+      {/* Create User Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => { setIsModalOpen(false); reset(); }}
@@ -180,6 +210,25 @@ export default function Users() {
             <Button type="submit" isLoading={createMutation.isPending}>Create Account</Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        isOpen={!!deleteUserId}
+        onClose={() => setDeleteUserId(null)}
+        title="Remove Staff Member"
+        description={`Are you sure you want to remove ${userToDelete?.name} (${userToDelete?.role})? This cannot be undone.`}
+      >
+        <div className="pt-2 flex justify-end gap-3">
+          <Button type="button" variant="ghost" onClick={() => setDeleteUserId(null)}>Cancel</Button>
+          <Button
+            variant="destructive"
+            onClick={onConfirmDelete}
+            isLoading={deleteMutation.isPending}
+          >
+            Yes, Remove
+          </Button>
+        </div>
       </Modal>
     </div>
   );

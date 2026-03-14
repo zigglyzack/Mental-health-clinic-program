@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { 
   useGetPatientById, 
   useGetCurrentUser, 
   useCreateSession, 
-  useAddSupervisionComment 
+  useAddSupervisionComment,
+  useDeletePatient
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -18,7 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { 
   ArrowLeft, Calendar, FileText, User2, ShieldAlert, 
-  MessageSquare, Plus, Clock 
+  MessageSquare, Plus, Clock, Trash2
 } from "lucide-react";
 
 // Schemas
@@ -41,12 +42,15 @@ export default function PatientDetail() {
   const { data: user } = useGetCurrentUser();
   const { data: patient, isLoading, error } = useGetPatientById(id);
   
+  const [, setLocation] = useLocation();
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const [commentModalSessionId, setCommentModalSessionId] = useState<number | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   // Mutations
   const createSessionMutation = useCreateSession();
   const commentMutation = useAddSupervisionComment();
+  const deletePatientMutation = useDeletePatient();
 
   // Forms
   const sessionForm = useForm<CreateSessionForm>({ resolver: zodResolver(createSessionSchema) });
@@ -109,6 +113,16 @@ export default function PatientDetail() {
                 <span>•</span>
                 <span>{patient.phone}</span>
               </div>
+              {user?.role === 'admin' && (
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="mt-4 w-full"
+                  onClick={() => setIsDeleteModalOpen(true)}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" /> Remove Patient
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="p-6 space-y-6 bg-white">
               <div>
@@ -258,6 +272,34 @@ export default function PatientDetail() {
             <Button type="submit" isLoading={commentMutation.isPending}>Post Comment</Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Delete Patient Confirmation */}
+      <Modal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        title="Remove Patient"
+        description={`Are you sure you want to permanently remove ${patient.name}? All session records will also be deleted.`}
+      >
+        <div className="pt-2 flex justify-end gap-3">
+          <Button type="button" variant="ghost" onClick={() => setIsDeleteModalOpen(false)}>Cancel</Button>
+          <Button
+            variant="destructive"
+            isLoading={deletePatientMutation.isPending}
+            onClick={() => {
+              deletePatientMutation.mutate({ id }, {
+                onSuccess: () => {
+                  toast({ title: "Patient removed", type: "success" });
+                  queryClient.invalidateQueries({ queryKey: ["/api/patients"] });
+                  setLocation("/patients");
+                },
+                onError: (e) => toast({ title: "Failed", description: e.response?.data?.error, type: "error" })
+              });
+            }}
+          >
+            Yes, Remove Patient
+          </Button>
+        </div>
       </Modal>
     </div>
   );

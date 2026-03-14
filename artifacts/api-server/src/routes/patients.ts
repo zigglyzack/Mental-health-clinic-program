@@ -165,6 +165,18 @@ router.get("/:id", requireAuth, async (req, res) => {
   }
 });
 
+router.delete("/:id", requireRole("admin"), async (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    await db.delete(sessionsTable).where(eq(sessionsTable.patientId, id));
+    await db.delete(patientsTable).where(eq(patientsTable.id, id));
+    res.json({ message: "Patient deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.put("/:id", requireRole("admin"), async (req, res) => {
   try {
     const id = parseInt(req.params.id);
