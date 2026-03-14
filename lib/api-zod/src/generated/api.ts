@@ -246,6 +246,17 @@ export const UpdatePatientResponse = zod.object({
 });
 
 /**
+ * @summary Delete a patient (admin only)
+ */
+export const DeletePatientParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const DeletePatientResponse = zod.object({
+  message: zod.string(),
+});
+
+/**
  * @summary Get all sessions for a patient
  */
 export const GetPatientSessionsParams = zod.object({
