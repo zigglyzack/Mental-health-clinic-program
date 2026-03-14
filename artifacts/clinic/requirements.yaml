@@ -1,0 +1,21 @@
+packages:
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation resolver for forms"
+  "zod": "Schema validation"
+  "date-fns": "Date formatting"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes without style conflicts"
+  "lucide-react": "Beautiful icons"
+
+images:
+  - path: "artifacts/clinic/public/images/clinic-hero.png"
+    description: "A clean, modern, abstract background with soft teal, light blue, and white gradients, representing healthcare, peace, and mental wellness. Professional and minimal."
+    aspect_ratio: "16:9"
+  - path: "artifacts/clinic/public/images/logo-icon.png"
+    description: "A simple, premium minimalist logo mark for a mental health clinic. A stylized subtle brain or leaf inside a shield, teal and blue, transparent background."
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react
+  - Roles: admin, supervisor, student
+  - Assuming API runs on same origin without prefix issues

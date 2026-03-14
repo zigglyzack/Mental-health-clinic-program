@@ -1,0 +1,87 @@
+Build a web application called College Mental Health Clinic Management System using Python Flask and SQLite.
+
+The system should have role-based access control with three user roles:
+
+A – Admin (Clinic Manager)  
+B – Supervisor (Teacher/Therapist)  
+C – Student Therapist
+
+Functional Requirements:
+
+1. Authentication  
+- Users must log in with email and password.  
+- After login they should be redirected to their dashboard based on role.
+
+2. Role Permissions
+
+Admin (A):
+- Can create and manage users (supervisors and students).
+- Can assign students to supervisors.
+- Can assign patients to student therapists.
+- Can view all patients and all sessions.
+
+Supervisor (B):
+- Can view only the patients handled by students assigned to them.
+- Can view session notes written by those students.
+- Can add supervision comments.
+
+Student Therapist (C):
+- Can view only the patients assigned to them.
+- Can create therapy session records.
+- Can update therapy notes and schedule next sessions.
+
+3. Patient Management
+Each patient record should include:
+- Patient name
+- Age
+- Phone
+- Assigned student therapist
+- Assigned supervisor
+- Created date
+
+4. Therapy Sessions
+Students should be able to record:
+- Session date
+- Session notes
+- Next session date
+
+Supervisors should be able to view these notes.
+
+5. Access Control
+Patient data must only be visible to:
+- The assigned student therapist
+- The supervisor assigned to that student
+- The admin
+
+Other users must not see that patient.
+
+6. Pages Needed
+- Login page
+- Dashboard
+- Patient list
+- Add patient page
+- Patient detail page
+- Session notes page
+
+7. Project Structure
+
+Use Flask with the following structure:
+
+/app.py  
+/templates  
+/static  
+/database.db
+
+8. Database Tables
+Create tables:
+- users
+- patients
+- sessions
+
+Include proper foreign key relationships between students, supervisors, and patients.
+
+9. UI
+Use simple HTML and CSS. No complex frameworks needed.
+
+The system should run locally and allow basic clinic workflow:
+Login → view patients → record session → schedule next session.
