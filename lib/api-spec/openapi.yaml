@@ -410,6 +410,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/Session"
 
+  /appointments/upcoming:
+    get:
+      operationId: getUpcomingAppointments
+      tags: [sessions]
+      summary: Get upcoming appointments for the current user (role-scoped)
+      responses:
+        "200":
+          description: List of upcoming appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+
   /sessions/{id}/comment:
     post:
       operationId: addSupervisionComment
@@ -704,6 +719,38 @@ components:
         nextSessionDate:
           type: string
           nullable: true
+
+    Appointment:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        studentId:
+          type: integer
+          nullable: true
+        studentName:
+          type: string
+          nullable: true
+        supervisorName:
+          type: string
+          nullable: true
+        lastSessionDate:
+          type: string
+        nextSessionDate:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - sessionId
+        - patientId
+        - patientName
+        - lastSessionDate
+        - nextSessionDate
 
     AddCommentRequest:
       type: object
