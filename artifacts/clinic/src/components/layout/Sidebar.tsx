@@ -5,11 +5,19 @@ import {
   LayoutDashboard, 
   LogOut, 
   ShieldAlert,
-  CalendarHeart
+  CalendarHeart,
+  CalendarClock,
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 import { useGetCurrentUser, useLogout } from "@workspace/api-client-react";
 import { queryClient } from "@/App";
+
+const NAV_LINKS = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "supervisor", "student"] },
+  { href: "/patients", label: "Patients", icon: UserSquare2, roles: ["admin", "supervisor", "student"] },
+  { href: "/schedule", label: "Schedule", icon: CalendarClock, roles: ["admin", "supervisor", "student"] },
+  { href: "/users", label: "Users & Staff", icon: Users, roles: ["admin"] },
+];
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -27,13 +35,7 @@ export function Sidebar() {
 
   if (!user) return null;
 
-  const links = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "supervisor", "student"] },
-    { href: "/patients", label: "Patients", icon: UserSquare2, roles: ["admin", "supervisor", "student"] },
-    { href: "/users", label: "Users & Staff", icon: Users, roles: ["admin"] },
-  ];
-
-  const visibleLinks = links.filter(link => link.roles.includes(user.role));
+  const visibleLinks = NAV_LINKS.filter(link => link.roles.includes(user.role));
 
   return (
     <aside className="w-64 bg-card border-r border-border flex flex-col h-screen fixed left-0 top-0 hidden md:flex">
@@ -98,14 +100,10 @@ export function MobileNav() {
 
   if (!user) return null;
 
-  const links = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "supervisor", "student"] },
-    { href: "/patients", label: "Patients", icon: UserSquare2, roles: ["admin", "supervisor", "student"] },
-    { href: "/users", label: "Users", icon: Users, roles: ["admin"] },
-  ].filter(link => link.roles.includes(user.role));
+  const links = NAV_LINKS.filter(link => link.roles.includes(user.role));
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-40 px-6 py-3 flex justify-between items-center pb-safe">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 bg-background border-t border-border z-40 px-4 py-3 flex justify-between items-center pb-safe">
       {links.map((link) => {
         const isActive = location === link.href || (link.href !== '/' && location.startsWith(link.href));
         return (

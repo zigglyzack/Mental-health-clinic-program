@@ -9,6 +9,7 @@ import Dashboard from "@/pages/Dashboard";
 import Patients from "@/pages/Patients";
 import PatientDetail from "@/pages/PatientDetail";
 import Users from "@/pages/Users";
+import Schedule from "@/pages/Schedule";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +46,9 @@ function Router() {
       </Route>
       <Route path="/users">
         <AppLayout><Users /></AppLayout>
+      </Route>
+      <Route path="/schedule">
+        <AppLayout><Schedule /></AppLayout>
       </Route>
       
       <Route component={NotFound} />

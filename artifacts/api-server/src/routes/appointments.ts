@@ -11,7 +11,7 @@ router.get("/appointments/upcoming", requireAuth, async (req, res) => {
   try {
     const userId = req.session.userId!;
     const role = req.session.userRole!;
-    const now = new Date().toISOString();
+    const now = new Date().toISOString().split("T")[0]; // YYYY-MM-DD to match stored text format
 
     // Fetch all sessions with a future nextSessionDate
     const allSessions = await db

@@ -333,6 +333,24 @@ export const UpdateSessionResponse = zod.object({
 });
 
 /**
+ * @summary Get upcoming appointments for the current user (role-scoped)
+ */
+export const GetUpcomingAppointmentsResponseItem = zod.object({
+  sessionId: zod.number(),
+  patientId: zod.number(),
+  patientName: zod.string(),
+  studentId: zod.number().nullish(),
+  studentName: zod.string().nullish(),
+  supervisorName: zod.string().nullish(),
+  lastSessionDate: zod.string(),
+  nextSessionDate: zod.string(),
+  notes: zod.string().nullish(),
+});
+export const GetUpcomingAppointmentsResponse = zod.array(
+  GetUpcomingAppointmentsResponseItem,
+);
+
+/**
  * @summary Add a supervision comment to a session (supervisor only)
  */
 export const AddSupervisionCommentParams = zod.object({

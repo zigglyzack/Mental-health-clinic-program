@@ -18,6 +18,7 @@ import type {
 
 import type {
   AddCommentRequest,
+  Appointment,
   CreatePatientRequest,
   CreateSessionRequest,
   CreateUserRequest,
@@ -1682,6 +1683,82 @@ export const useUpdateSession = <
 > => {
   return useMutation(getUpdateSessionMutationOptions(options));
 };
+
+/**
+ * @summary Get upcoming appointments for the current user (role-scoped)
+ */
+export const getGetUpcomingAppointmentsUrl = () => {
+  return `/api/appointments/upcoming`;
+};
+
+export const getUpcomingAppointments = async (
+  options?: RequestInit,
+): Promise<Appointment[]> => {
+  return customFetch<Appointment[]>(getGetUpcomingAppointmentsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetUpcomingAppointmentsQueryKey = () => {
+  return [`/api/appointments/upcoming`] as const;
+};
+
+export const getGetUpcomingAppointmentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUpcomingAppointments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUpcomingAppointments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetUpcomingAppointmentsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getUpcomingAppointments>>
+  > = ({ signal }) => getUpcomingAppointments({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUpcomingAppointments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetUpcomingAppointmentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUpcomingAppointments>>
+>;
+export type GetUpcomingAppointmentsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get upcoming appointments for the current user (role-scoped)
+ */
+
+export function useGetUpcomingAppointments<
+  TData = Awaited<ReturnType<typeof getUpcomingAppointments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUpcomingAppointments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetUpcomingAppointmentsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Add a supervision comment to a session (supervisor only)

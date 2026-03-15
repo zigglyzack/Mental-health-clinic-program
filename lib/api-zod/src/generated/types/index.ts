@@ -7,6 +7,7 @@
  */
 
 export * from "./addCommentRequest";
+export * from "./appointment";
 export * from "./createPatientRequest";
 export * from "./createSessionRequest";
 export * from "./createUserRequest";
