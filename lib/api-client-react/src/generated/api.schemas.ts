@@ -142,6 +142,18 @@ export interface UpdateSessionRequest {
   nextSessionDate?: string | null;
 }
 
+export interface Appointment {
+  sessionId: number;
+  patientId: number;
+  patientName: string;
+  studentId?: number | null;
+  studentName?: string | null;
+  supervisorName?: string | null;
+  lastSessionDate: string;
+  nextSessionDate: string;
+  notes?: string | null;
+}
+
 export interface AddCommentRequest {
   comment: string;
 }

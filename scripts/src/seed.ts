@@ -61,6 +61,14 @@ async function seed() {
     nextSessionDate: "2026-03-19",
   });
 
+  await db.insert(sessionsTable).values({
+    patientId: patient2.id,
+    sessionDate: "2026-03-19",
+    notes: "Second session. Patient engaged well with CBT exercises. Social confidence slowly improving.",
+    nextSessionDate: "2026-04-02",
+    supervisionComment: "Solid progress. Encourage journaling between sessions.",
+  });
+
   console.log("✅ Database seeded successfully!");
   console.log("Admin:      admin@clinic.edu      / admin123");
   console.log("Supervisor: supervisor@clinic.edu  / supervisor123");
