@@ -10,6 +10,13 @@ import Patients from "@/pages/Patients";
 import PatientDetail from "@/pages/PatientDetail";
 import Users from "@/pages/Users";
 import Schedule from "@/pages/Schedule";
+import AppointmentRequests from "@/pages/AppointmentRequests";
+import StaffChat from "@/pages/StaffChat";
+import PatientLogin from "@/pages/patient-portal/PatientLogin";
+import PatientDashboard from "@/pages/patient-portal/PatientDashboard";
+import PatientChat from "@/pages/patient-portal/PatientChat";
+import PatientBooking from "@/pages/patient-portal/PatientBooking";
+import { PatientLayout } from "@/components/layout/PatientLayout";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

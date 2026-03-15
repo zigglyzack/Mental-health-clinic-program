@@ -154,6 +154,105 @@ export interface Appointment {
   notes?: string | null;
 }
 
+export type PatientUserRole =
+  (typeof PatientUserRole)[keyof typeof PatientUserRole];
+
+export const PatientUserRole = {
+  patient: "patient",
+} as const;
+
+export interface PatientUser {
+  id: number;
+  name: string;
+  age: number;
+  phone: string;
+  email: string;
+  studentId?: number | null;
+  therapistName?: string | null;
+  role: PatientUserRole;
+}
+
+export interface PatientLoginResponse {
+  message: string;
+  patient: PatientUser;
+}
+
+export type ChatMessageSenderType =
+  (typeof ChatMessageSenderType)[keyof typeof ChatMessageSenderType];
+
+export const ChatMessageSenderType = {
+  patient: "patient",
+  staff: "staff",
+} as const;
+
+export interface ChatMessage {
+  id: number;
+  patientId: number;
+  senderId: number;
+  senderType: ChatMessageSenderType;
+  senderName: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface SendMessageRequest {
+  content: string;
+}
+
+export type AppointmentRequestStatus =
+  (typeof AppointmentRequestStatus)[keyof typeof AppointmentRequestStatus];
+
+export const AppointmentRequestStatus = {
+  pending: "pending",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface AppointmentRequest {
+  id: number;
+  patientId: number;
+  patientName: string;
+  studentId: number;
+  therapistName: string;
+  requestedDate: string;
+  reason?: string | null;
+  status: AppointmentRequestStatus;
+  responseNote?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateAppointmentRequestBody {
+  requestedDate: string;
+  reason?: string | null;
+}
+
+export type UpdateAppointmentRequestBodyStatus =
+  (typeof UpdateAppointmentRequestBodyStatus)[keyof typeof UpdateAppointmentRequestBodyStatus];
+
+export const UpdateAppointmentRequestBodyStatus = {
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface UpdateAppointmentRequestBody {
+  status: UpdateAppointmentRequestBodyStatus;
+  responseNote?: string | null;
+}
+
+export interface CreatePatientAccountRequest {
+  patientId: number;
+  email: string;
+  password: string;
+}
+
+export interface PatientAccountStatus {
+  hasAccount: boolean;
+  email?: string | null;
+  message?: string | null;
+  patientId?: number | null;
+}
+
 export interface AddCommentRequest {
   comment: string;
 }

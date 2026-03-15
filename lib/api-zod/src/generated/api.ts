@@ -351,6 +351,148 @@ export const GetUpcomingAppointmentsResponse = zod.array(
 );
 
 /**
+ * @summary Patient portal login
+ */
+export const PatientLoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const PatientLoginResponse = zod.object({
+  message: zod.string(),
+  patient: zod.object({
+    id: zod.number(),
+    name: zod.string(),
+    age: zod.number(),
+    phone: zod.string(),
+    email: zod.string(),
+    studentId: zod.number().nullish(),
+    therapistName: zod.string().nullish(),
+    role: zod.enum(["patient"]),
+  }),
+});
+
+/**
+ * @summary Get current logged-in patient
+ */
+export const GetPatientMeResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  age: zod.number(),
+  phone: zod.string(),
+  email: zod.string(),
+  studentId: zod.number().nullish(),
+  therapistName: zod.string().nullish(),
+  role: zod.enum(["patient"]),
+});
+
+/**
+ * @summary Get chat messages for a patient
+ */
+export const GetChatMessagesParams = zod.object({
+  patientId: zod.coerce.number(),
+});
+
+export const GetChatMessagesResponseItem = zod.object({
+  id: zod.number(),
+  patientId: zod.number(),
+  senderId: zod.number(),
+  senderType: zod.enum(["patient", "staff"]),
+  senderName: zod.string(),
+  content: zod.string(),
+  createdAt: zod.string(),
+});
+export const GetChatMessagesResponse = zod.array(GetChatMessagesResponseItem);
+
+/**
+ * @summary Send a chat message
+ */
+export const SendChatMessageParams = zod.object({
+  patientId: zod.coerce.number(),
+});
+
+export const SendChatMessageBody = zod.object({
+  content: zod.string(),
+});
+
+/**
+ * @summary Get appointment requests (role-scoped)
+ */
+export const GetAppointmentRequestsResponseItem = zod.object({
+  id: zod.number(),
+  patientId: zod.number(),
+  patientName: zod.string(),
+  studentId: zod.number(),
+  therapistName: zod.string(),
+  requestedDate: zod.string(),
+  reason: zod.string().nullish(),
+  status: zod.enum(["pending", "approved", "rejected"]),
+  responseNote: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const GetAppointmentRequestsResponse = zod.array(
+  GetAppointmentRequestsResponseItem,
+);
+
+/**
+ * @summary Patient creates a booking request
+ */
+export const CreateAppointmentRequestBody = zod.object({
+  requestedDate: zod.string(),
+  reason: zod.string().nullish(),
+});
+
+/**
+ * @summary Therapist approves or rejects a booking request
+ */
+export const UpdateAppointmentRequestParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateAppointmentRequestBody = zod.object({
+  status: zod.enum(["approved", "rejected"]),
+  responseNote: zod.string().nullish(),
+});
+
+export const UpdateAppointmentRequestResponse = zod.object({
+  id: zod.number(),
+  patientId: zod.number(),
+  patientName: zod.string(),
+  studentId: zod.number(),
+  therapistName: zod.string(),
+  requestedDate: zod.string(),
+  reason: zod.string().nullish(),
+  status: zod.enum(["pending", "approved", "rejected"]),
+  responseNote: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Admin creates or updates patient portal login credentials
+ */
+export const CreatePatientAccountBody = zod.object({
+  patientId: zod.number(),
+  email: zod.string(),
+  password: zod.string(),
+});
+
+/**
+ * @summary Check if a patient has portal access (admin only)
+ */
+export const GetPatientAccountParams = zod.object({
+  patientId: zod.coerce.number(),
+});
+
+export const GetPatientAccountResponse = zod.object({
+  hasAccount: zod.boolean(),
+  email: zod.string().nullish(),
+  message: zod.string().nullish(),
+  patientId: zod.number().nullish(),
+});
+
+/**
  * @summary Add a supervision comment to a session (supervisor only)
  */
 export const AddSupervisionCommentParams = zod.object({

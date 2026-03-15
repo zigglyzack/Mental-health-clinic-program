@@ -17,6 +17,10 @@ tags:
     description: Patient management
   - name: sessions
     description: Therapy sessions
+  - name: chat
+    description: Patient-therapist chat
+  - name: appointments
+    description: Appointment booking requests
 paths:
   /healthz:
     get:
@@ -425,6 +429,189 @@ paths:
                 items:
                   $ref: "#/components/schemas/Appointment"
 
+  /auth/patient-login:
+    post:
+      operationId: patientLogin
+      tags: [auth]
+      summary: Patient portal login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientLoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/patient-me:
+    get:
+      operationId: getPatientMe
+      tags: [auth]
+      summary: Get current logged-in patient
+      responses:
+        "200":
+          description: Current patient
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/{patientId}:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get chat messages for a patient
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendChatMessage
+      tags: [chat]
+      summary: Send a chat message
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageRequest"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /appointment-requests:
+    get:
+      operationId: getAppointmentRequests
+      tags: [appointments]
+      summary: Get appointment requests (role-scoped)
+      responses:
+        "200":
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AppointmentRequest"
+    post:
+      operationId: createAppointmentRequest
+      tags: [appointments]
+      summary: Patient creates a booking request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAppointmentRequestBody"
+      responses:
+        "201":
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentRequest"
+
+  /appointment-requests/{id}:
+    put:
+      operationId: updateAppointmentRequest
+      tags: [appointments]
+      summary: Therapist approves or rejects a booking request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppointmentRequestBody"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppointmentRequest"
+
+  /patient-accounts:
+    post:
+      operationId: createPatientAccount
+      tags: [patients]
+      summary: Admin creates or updates patient portal login credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePatientAccountRequest"
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientAccountStatus"
+
+  /patient-accounts/{patientId}:
+    get:
+      operationId: getPatientAccount
+      tags: [patients]
+      summary: Check if a patient has portal access (admin only)
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Account status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientAccountStatus"
+
   /sessions/{id}/comment:
     post:
       operationId: addSupervisionComment
@@ -751,6 +938,175 @@ components:
         - patientName
         - lastSessionDate
         - nextSessionDate
+
+    PatientUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        phone:
+          type: string
+        email:
+          type: string
+        studentId:
+          type: integer
+          nullable: true
+        therapistName:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [patient]
+      required:
+        - id
+        - name
+        - age
+        - phone
+        - email
+        - role
+
+    PatientLoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        patient:
+          $ref: "#/components/schemas/PatientUser"
+      required:
+        - message
+        - patient
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        senderId:
+          type: integer
+        senderType:
+          type: string
+          enum: [patient, staff]
+        senderName:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - patientId
+        - senderId
+        - senderType
+        - senderName
+        - content
+        - createdAt
+
+    SendMessageRequest:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+
+    AppointmentRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        patientId:
+          type: integer
+        patientName:
+          type: string
+        studentId:
+          type: integer
+        therapistName:
+          type: string
+        requestedDate:
+          type: string
+        reason:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        responseNote:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - patientId
+        - patientName
+        - studentId
+        - therapistName
+        - requestedDate
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateAppointmentRequestBody:
+      type: object
+      properties:
+        requestedDate:
+          type: string
+        reason:
+          type: string
+          nullable: true
+      required:
+        - requestedDate
+
+    UpdateAppointmentRequestBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+        responseNote:
+          type: string
+          nullable: true
+      required:
+        - status
+
+    CreatePatientAccountRequest:
+      type: object
+      properties:
+        patientId:
+          type: integer
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - patientId
+        - email
+        - password
+
+    PatientAccountStatus:
+      type: object
+      properties:
+        hasAccount:
+          type: boolean
+        email:
+          type: string
+          nullable: true
+        message:
+          type: string
+          nullable: true
+        patientId:
+          type: integer
+          nullable: true
+      required:
+        - hasAccount
 
     AddCommentRequest:
       type: object
